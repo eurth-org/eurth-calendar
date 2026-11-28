@@ -1,0 +1,96 @@
+---
+// The maker, and under it what search engines and newcomers both want: what it is, how to use
+// it, and answers to the usual questions (also given to search engines as structured data).
+import { faqPage, launchedTools, webApplication } from '@eurth/style/build';
+import Page from '@eurth/style/components/Page.astro';
+import ThanksItem from '@eurth/style/components/ThanksItem.astro';
+import { faBookOpen, faLandmark } from '@fortawesome/free-solid-svg-icons';
+import { site } from '../../eurth.config.mjs';
+import mark from '../assets/mark.svg?raw';
+import { night } from '../tool/art';
+import Maker from '../tool/Maker.svelte';
+
+// "Use in a timeline" appears on the day Time's own door opens, and not before: the list of
+// launched tools is read when the site is built, never in the browser.
+const time = launchedTools().find((tool) => tool.id === 'time');
+
+const faq = [
+  { q: 'Is Calendar free?', a: 'Yes. There is no account, no watermark and no paid tier. It is made by the Eurth worldbuilding community for anyone who needs it.' },
+  {
+    q: 'Where is my calendar saved?',
+    a: 'In its link. The link holds the whole calendar, so copying the link is saving it. You can also download the definition as a file, or save your nation as a profile file that the other Eurth tools can read. Nothing is kept in your browser or on a server.',
+  },
+  {
+    q: 'Can my year be any length?',
+    a: 'Yes. A year can have up to 100 months of up to 1000 days each, with days that belong to no month, a week of 1 to 30 days, and leap rules of your own. The calendar is exact for ten million years either side of year 1.',
+  },
+  {
+    q: 'How do the moons work?',
+    a: 'Each moon has a cycle in days, fractions welcome, and a phase on day 1 of year 1. From those two numbers the month pages show every new moon, quarter and full moon, for as many moons as you like. They keep steady time, which is what an invented world needs.',
+  },
+  {
+    q: 'Can I convert real dates into my calendar?',
+    a: 'Yes, if you give the calendar a link to Earth: the Gregorian date of day 1 of year 1. The converter then turns any Earth date into yours and back. A calendar can also have no link to Earth at all.',
+  },
+  { q: 'Does it work offline, and on a phone?', a: 'Yes to both. After the first visit the site keeps a copy of itself on your device and opens without a connection.' },
+];
+---
+
+<Page
+  site={site}
+  jsonld={[
+    webApplication(site, {
+      featureList: ['Months, weeks and days outside the months', 'Leap rules with exceptions', 'Moons and their phases', 'Holidays by date, weekday or moon', 'Earth date converter', 'Printable year as a PDF', 'Holidays as an iCal file', 'Link that holds the calendar', 'Nation profile file'],
+    }),
+    faqPage(faq),
+  ]}
+>
+  <!-- The tool's own mark in front of its name: a desk calendar that carries the Eurth yurt. -->
+  <Fragment slot="mark" set:html={mark} />
+  <div class="eu-stack">
+    <header class="eu-stack intro">
+      <p class="eu-kicker">Calendar, by Eurth</p>
+      <h1>Your world, your weeks</h1>
+      <p class="eu-lead">Name the months, set the leap years, hang a few moons and mark the holidays. Free, in your browser, no account needed.</p>
+    </header>
+
+    <!-- client:load draws the maker as real HTML first, then wakes it up. -->
+    <Maker client:load siteName={site.name} siteUrl={site.url} palette={night} timeUrl={time ? `${time.url}/` : null} />
+
+    <section class="eu-prose">
+      <h2>How it works</h2>
+      <ol>
+        <li>Press Random, start from one of the ready-made calendars, or change the one in front of you: its name, its months, its week.</li>
+        <li>Add what your world has: days that belong to no month, leap years, moons, holidays, and a link to Earth's dates if you want one.</li>
+        <li>Turn the pages, look at the whole year, and convert a date or two to check it says what you meant.</li>
+        <li>Copy the link, print the year, export it as Markdown for the forum, or save it to your nation's profile file.</li>
+      </ol>
+      <p>
+        New to calendars? The <a href="/guide/">guide</a> explains how real ones keep the year, the <a href="/glossary/">glossary</a> has the words, and the
+        <a href="/examples/">examples</a> are five calendars to take apart. When yours is ready, <a href="https://eurth.org">Eurth</a> has a world for it.
+      </p>
+
+      <h2>Questions</h2>
+      <dl>
+        {
+          faq.map((item) => (
+            <>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </section>
+  </div>
+
+  <!-- Calendar's own lines of the footer's "With thanks": whose work it stands on. -->
+  <ThanksItem slot="thanks" icon={faBookOpen}>The arithmetic follows Edward Reingold and Nachum Dershowitz's Calendrical Calculations, the standard work on how calendars count.</ThanksItem>
+  <ThanksItem slot="thanks" icon={faLandmark}>Two of the ready-made calendars borrow from history: the French Republican calendar of 1793 and the International Fixed Calendar of thirteen months.</ThanksItem>
+</Page>
+
+<style>
+  .intro {
+    gap: var(--space-2);
+  }
+</style>

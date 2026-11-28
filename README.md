@@ -6,16 +6,26 @@ A calendar of your own. Calendar will be a free online calendar maker for worldb
 
 This repository holds two things:
 
-1. **`@eurth/calendar`**, the date engine: a small TypeScript library with no dependencies that turns a calendar definition into dates, weekdays, moon phases and holidays. Released, and used by Time (time.eurth.org) as well.
-2. **The site** at cal.eurth.org. Not built yet: it starts once `@eurth/style` 1.0.0 is released. Its plain logic (`src/maker/`) and its words (`src/content/`) are written and tested, waiting for pages to use them.
+1. **The site** at cal.eurth.org: the maker, a guide to how calendars work, a glossary and five example calendars. Built, tested and waiting for its door: nothing is deployed anywhere before 16 December 2026.
+2. **`@eurth/calendar`**, the date engine: a small TypeScript library that turns a calendar definition into dates, weekdays, moon phases and holidays. Released, and used by Time (time.eurth.org) as well.
 
-Status: engine 1.0.0 released; site to come. See the [roadmap](roadmap.md) for what's next, what each release added and what's not planned.
+Status: the site is ready for launch; the engine is at 1.1.0. See the [roadmap](roadmap.md) for what's next, what each release added and what's not planned.
+
+## Using Calendar
+
+- **Start somewhere.** Press Random, pick one of the five ready-made calendars, or change the one in front of you.
+- **Set it up**, a card at a time: name and eras; months; days outside the months; the week; leap years; a link to Earth's dates, or none; moons; holidays (on a date, on the nth weekday of a month, or by a moon).
+- **Look at it.** One page at a time, turning like a desk calendar; the whole year; or the converter, which turns an Earth date into yours and back and tells the day in a sentence.
+- **Take it with you.** The link holds the whole calendar. "Save & share" copies the link, a picture, the description or Markdown, opens the share window, and loads and saves the nation's profile file. "Export" gives the calendar as Markdown, plain text, JSON, or an iCal file of five years of holidays. Beside the page: its picture in six sizes (SVG, PNG, WebP) and the year as a PDF on A4 or Letter.
+- Nothing is stored: no cookies, no accounts, nothing in the browser but the site's own files for offline use.
+
+The rules the site follows (look, shell, privacy, accessibility, launch) are in the handbook of [@eurth/style](https://github.com/eurth-org/eurth-style): `node_modules/@eurth/style/HANDBOOK.md`. On anything the tools share, the handbook wins.
 
 ## The engine
 
 ### Install
 
-Straight from GitHub, like `@eurth/style`. There is nothing to build and nothing else to install:
+Straight from GitHub, like `@eurth/style`. There is nothing to build. The engine itself imports no other package; the only dependencies listed are the suite's own `@eurth/style` and `@eurth/profile`, which every Eurth tool already has (see Development for why they are listed).
 
 ```json
 {
@@ -147,7 +157,7 @@ const found = fromProfileSection(getSection(profile, 'calendar'));
 const calendar = found ? createCalendar(found.calendar) : null;
 ```
 
-A section with no `definition` (written by hand, say) still gives a plain calendar from its months and weekdays.
+A section with no `definition` is read from its share link, which carries the whole calendar too; failing that (a section written by hand, say), it still gives a plain calendar from its months and weekdays.
 
 ### What it promises
 
@@ -175,26 +185,42 @@ A section with no `definition` (written by hand, say) still gives a plain calend
 | The built package (committed) | `lib/` |
 | A month as rows of weeks, the year as grids, turning pages | `src/maker/grid.ts` |
 | Edits that keep leap rules and holidays pointing the right way; "Very tidy." | `src/maker/edit.ts` |
+| A random calendar, for the Random button | `src/maker/random.ts` |
 | The PDF writer (no dependencies) | `src/maker/pdf.ts` |
 | A year laid out on A4 or Letter | `src/maker/print.ts` |
 | The guide, the glossary and the examples, as data | `src/content/` |
-| Tests | `tests/engine/`, `tests/maker/`, `tests/content/` |
+| The pages: maker, examples, guide, glossary | `src/pages/` |
+| The maker itself, its settings, month page and converter | `src/tool/Maker.svelte`, `Editor.svelte`, `MonthPage.svelte`, `Converter.svelte` |
+| A page as a picture (SVG), and the pictures on the written pages | `src/tool/picture.ts`, `src/tool/art.ts` |
+| The calendar as Markdown | `src/tool/markdown.ts` |
+| The printable year drawn on a canvas, for names Helvetica lacks | `src/tool/canvas.ts` |
+| Calendar's mark: a desk calendar carrying the Eurth yurt | `src/assets/mark.svg` |
+| What the site is called and where it lives | `eurth.config.mjs` |
+| Tests | `tests/engine/`, `tests/maker/`, `tests/tool/`, `tests/content/`, `tests/shell.test.js` |
 
 ## Development
 
-Node 22 or later.
+Node 22.23.4 or later (Astro asks for it; CI runs on Node 26).
 
 ```bash
 npm install
 ```
 
 ```bash
-npm run check
+npm run dev
 ```
 
+Before pushing, the five checks the handbook asks for, in this order (the tests read the built site):
+
 ```bash
-npm test
+npm run check && npm run build && npm test && npm run axe && npm run smoke
 ```
+
+- `check`: types, for the pages, the Svelte components and the engine on its own.
+- `test`: the engine, the maker's logic, the words, and the handbook's standard suites (contrast, security headers, privacy, no spoilers, pages, launch date, the suite's parts).
+- `axe`: accessibility on every page in both themes. `smoke`: the built site in real Chrome, online and offline.
+- `npm run preview` serves the built site locally with its real headers. It is the only place the site exists before its door opens.
+- `npm run images` remakes the favicon, the home-screen icons and the sharing image after the mark or the picture changes.
 
 After any change to `src/engine/`, rebuild `lib/` and commit it with the change; a test fails if it is out of date:
 
@@ -208,18 +234,27 @@ A longer soak, ten million day counts per preset (add `-- 50` for fifty million)
 npm run soak
 ```
 
-Two rules keep the package installable from GitHub: `package.json` has no `dependencies` (everything the site will need goes in `devDependencies`), and no `prepare` script. A test checks both.
+Two rules keep the engine installable from GitHub, and a test checks both:
+
+- `package.json` lists only `@eurth/style` and `@eurth/profile` under `dependencies`; Astro, Svelte and the rest of the site's tooling stay in `devDependencies`, or every tool that installs the engine would install them too. The two are under `dependencies` because the shared nightly workflow only updates what it finds there.
+- There is no `prepare` script.
 
 ## Releasing the engine
 
 1. Change `version` in `package.json` and `VERSION` in `src/engine/index.ts`. Version 1 releases must stay compatible; anything that breaks a definition, a link or a call is version 2.
-2. `npm run build:engine`, `npm run check`, `npm test`.
+2. `npm run build:engine`, `npm run check`, `npm run build`, `npm test`.
 3. Add the release's section to [roadmap.md](roadmap.md) and move finished items out of "Next".
 4. Commit, tag `v1.x.y`, push the commit and the tag, and publish a GitHub release for the tag. Tools that depend on `#semver:^1` pick it up on their next nightly update.
 
 ## Deployment
 
-The site is not built yet. It will be a static Astro site served as a Cloudflare Worker with static assets on cal.eurth.org, deployed by its launch workflow when its door opens, as [@eurth/style](https://github.com/eurth-org/eurth-style)'s handbook sets out.
+The site is static files served as a Cloudflare Worker with static assets on cal.eurth.org (`wrangler.jsonc`). Everything about deploying is in three thin workflows that call the shared ones in `@eurth/style`:
+
+- **Before the door:** pushes to `main` are checked, built and tested, and nothing is deployed. There is no workers.dev address and no custom domain.
+- **The launch** (`.github/workflows/launch.yml`) starts at 22:30 UTC on 15 December 2026, builds the site as it will be at the door's time, waits for the time in `LAUNCH_AT` (16 December, 00:00 in Brussels) and deploys, which creates the custom domain. If it hasn't started by 22:45 UTC, start it by hand from the Actions tab. Once the site is live, delete that workflow.
+- **After the door:** every green push to `main` deploys, and the nightly run (`nightly.yml`) takes new releases of `@eurth/style` and `@eurth/profile`, rebuilds, and deploys if anything changed. That is also how "Use in a timeline" appears: on the night Time's door opens, a day after Calendar's.
+
+Deploying needs the organisation's `CLOUDFLARE_API_TOKEN` secret; without it the deploy step is skipped with a warning.
 
 ## Licence
 

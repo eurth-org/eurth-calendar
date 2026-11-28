@@ -2,6 +2,8 @@ import { type Issue } from './normalize.js';
 import type { CalendarDefinition } from './types.js';
 /** The section as Calendar writes it. */
 export interface CalendarSection {
+    /** A profile section keeps keys it does not know, so this type allows them too. */
+    [key: string]: unknown;
     /** The calendar's share link on cal.eurth.org. */
     link?: string;
     /** One paragraph about the calendar. */
@@ -31,8 +33,8 @@ export declare function toProfileSection(definition: unknown, options?: {
     updated?: Date;
 }): CalendarSection;
 /**
- * The calendar in a profile's "calendar" section. Reads the full definition when it is there;
- * otherwise builds a plain calendar from the section's simple fields (months, weekdays, era),
+ * The calendar in a profile's "calendar" section. Reads the full definition when it is there,
+ * or else the one carried in the section's share link; otherwise builds a plain calendar from the section's simple fields (months, weekdays, era),
  * so a section written by hand or by another tool still works. Null when there is nothing to
  * build from.
  */

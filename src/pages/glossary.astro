@@ -1,0 +1,97 @@
+---
+// The glossary: each term a card with an id to link to and, where one helps, a small picture
+// drawn by the maker's own code. The whole set is given to search engines as a DefinedTermSet.
+// The words are data (src/content/glossary.ts).
+import { definedTermSet } from '@eurth/style/build';
+import Line from '@eurth/style/components/Line.astro';
+import Page from '@eurth/style/components/Page.astro';
+import PageHead from '@eurth/style/components/PageHead.astro';
+import { lineEdit } from '@eurth/style/line';
+import { site } from '../../eurth.config.mjs';
+import mark from '../assets/mark.svg?raw';
+import { glossary } from '../content/glossary';
+import { art, type Art } from '../tool/art';
+
+const small = { width: 600, height: 400 };
+// The terms a picture helps with, each shown by a page of one of the ready-made calendars.
+const pictures: Record<string, Art> = {
+  'full-moon': art('tidewatch', 12, 0, small),
+  'solar-calendar': art('gregorian', 2026, 10, small),
+  'lunar-calendar': art('tidewatch', 12, 5, small),
+  'perennial-calendar': art('selunnan', 1022, 0, small),
+  'leap-day': art('gregorian', 2024, 1, small),
+  week: art('meridian', 235, 1, small),
+  'intercalary-day': art('selunnan', 1020, 7, small),
+  'epagomenal-days': art('meridian', 235, 12, small),
+  'festival-day': art('meridian', 236, 12, small),
+  holiday: art('selunnan', 1022, 9, small),
+  'year-zero': art('kharan', 0, 1, small),
+};
+const all = glossary.groups.flatMap((group) => group.terms);
+const names = new Map(all.map((term) => [term.id, term.term]));
+const terms = all.map((term) => ({ id: term.id, term: term.term, definition: term.text }));
+---
+
+<Page
+  site={site}
+  title={glossary.title}
+  description={glossary.description}
+  crumbs={[{ name: 'Glossary', path: '/glossary/' }]}
+  jsonld={[definedTermSet(site, { name: glossary.title, path: '/glossary/', terms })]}
+>
+  <!-- The tool's own mark in front of its name: a desk calendar that carries the Eurth yurt. -->
+  <Fragment slot="mark" set:html={mark} />
+  <PageHead site={site} kicker="Glossary" title={glossary.title} updated={glossary.updated}>
+    <Fragment slot="lead">The words calendars are described in, a sentence or two each. The <a href="/guide/">guide</a> shows how they fit together; the <a href="/">maker</a> lets you try them.</Fragment>
+  </PageHead>
+
+  {
+    glossary.groups.map((group) => (
+      <section class="group" aria-labelledby={group.id}>
+        <div class="eu-prose">
+          <h2 id={group.id}>{group.title}</h2>
+          <p>{group.intro}</p>
+        </div>
+        <dl class="eu-terms">
+          {group.terms.map((term) => (
+            <div class="eu-term" id={term.id}>
+              <dt>
+                {term.term}
+                {term.also && <span class="eu-muted"> (also {term.also})</span>}
+              </dt>
+              <dd>
+                {pictures[term.id] && (
+                  <div class="eu-term-art">
+                    <img src={pictures[term.id]!.src} alt={pictures[term.id]!.alt} width={small.width} height={small.height} loading="lazy" />
+                  </div>
+                )}
+                <span>
+                  {term.text}
+                  {term.see && term.see.length > 0 && ' See also '}
+                  {term.see?.map((id, i, list) => <Fragment><a href={`#${id}`}>{names.get(id)!.toLowerCase()}</a>{i === list.length - 1 ? '.' : i === list.length - 2 ? ' and ' : ', '}</Fragment>)}
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))
+  }
+
+  <div class="eu-next">
+    <div class="eu-next-words">
+      <h2>Put the words to work</h2>
+      <p>The <a href="/examples/">examples</a> show most of these terms in five calendars you can take apart.</p>
+    </div>
+    <a class="eu-btn eu-btn--primary" href="/"><Line icon={lineEdit} /> Open the maker</a>
+  </div>
+</Page>
+
+<style>
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+</style>

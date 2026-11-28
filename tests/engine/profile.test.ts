@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createCalendar, fromProfileSection, GREGORIAN, PRESETS, SELUNNAN, toProfileSection } from '../../src/engine/index.js';
+import { calendarLink, createCalendar, fromProfileSection, GREGORIAN, PRESETS, SELUNNAN, toProfileSection } from '../../src/engine/index.js';
 
 // The rules of the Eurth profile's "calendar" section, from eurth-profile's schema.
 const LINK = /^https:\/\/[!-~]+$/;
@@ -67,6 +67,15 @@ describe('the profile section', () => {
       const section = JSON.parse(JSON.stringify(toProfileSection(preset.definition))) as unknown;
       expect(fromProfileSection(section)).toEqual({ calendar: preset.definition, issues: [] });
     }
+  });
+
+  it('is read from the share link when the definition is missing', () => {
+    const link = calendarLink('https://cal.eurth.org/', SELUNNAN, 'd');
+    expect(fromProfileSection({ link, name: 'Something else', months: [{ name: 'A', days: 3 }] })).toEqual({ calendar: SELUNNAN, issues: [] });
+    expect(fromProfileSection({ link: calendarLink('https://cal.eurth.org/', GREGORIAN) })!.calendar).toEqual(GREGORIAN);
+    // A link that carries no calendar is passed over.
+    expect(fromProfileSection({ link: 'https://cal.eurth.org/', months: [{ name: 'A', days: 3 }] })!.calendar.months).toEqual([{ name: 'A', days: 3 }]);
+    expect(fromProfileSection({ link: 'https://cal.eurth.org/?d=nonsense' })).toBeNull();
   });
 
   it('is read from the simple fields when the definition is missing', () => {

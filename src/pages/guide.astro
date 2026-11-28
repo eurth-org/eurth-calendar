@@ -1,0 +1,113 @@
+---
+// The guide: how real calendars work, written for someone inventing one. The words are data
+// (src/content/guide.ts); this page sets them out with pictures of what they explain, the
+// sources, and the day they were last checked. The pictures are pages of the ready-made
+// calendars, drawn at build time by the maker's own code, and each opens in the maker.
+import { article, ref } from '@eurth/style/build';
+import Figure from '@eurth/style/components/Figure.astro';
+import Line from '@eurth/style/components/Line.astro';
+import Note from '@eurth/style/components/Note.astro';
+import Page from '@eurth/style/components/Page.astro';
+import PageHead from '@eurth/style/components/PageHead.astro';
+import Toc from '@eurth/style/components/Toc.astro';
+import { lineEdit } from '@eurth/style/line';
+import { site } from '../../eurth.config.mjs';
+import mark from '../assets/mark.svg?raw';
+import { guide } from '../content/guide';
+import { art, type Art } from '../tool/art';
+
+// What each section shows: pages of the ready-made calendars, with what to see in them.
+const figures: Record<string, { art: Art; caption: string }[]> = {
+  'three-clocks': [{ art: art('gregorian', 2026, 10), caption: 'November 2026 in the Gregorian calendar. The moon signs fall where they fall: the months stopped following the Moon long ago.' }],
+  'solar-calendars': [
+    { art: art('gregorian', 2023, 1), caption: 'February 2023: 28 days, four tidy weeks.' },
+    { art: art('gregorian', 2024, 1), caption: 'February 2024: a 29th day, boxed here as Leap Day, keeps the year with the sun.' },
+  ],
+  'lunar-calendars': [{ art: art('tidewatch', 12, 0), caption: 'Ashar in the Tidewatch Count: the month opens at the new moon and the full moon sits in the middle, every month.' }],
+  weeks: [
+    { art: art('selunnan', 1022, 9), caption: 'The Selunnan Reckoning: 28 days are four weeks of seven, so every month looks like this one.' },
+    { art: art('meridian', 235, 1), caption: 'The Meridian Republican Calendar: 30 days are three weeks of ten.' },
+  ],
+  'days-outside-the-months': [
+    { art: art('meridian', 236, 12), caption: 'The Festival that closes the Meridian year: six days in a leap year, with no weekday among them.' },
+    { art: art('selunnan', 1020, 7), caption: 'Midyear Day of 1020 FS: one day between Highmoon and Ripemoon, outside the week.' },
+  ],
+  'leap-rules': [{ art: art('kharan', 3, 10), caption: 'Jurn in year 3 of the Kharan Long Year: a 42nd day, as every third year has.' }],
+};
+const head = art('selunnan', 1022, 9);
+const sections = [...guide.sections.map((section) => ({ id: section.id, label: section.title })), { id: 'sources', label: 'Sources' }];
+---
+
+<Page
+  site={site}
+  title={guide.title}
+  description={guide.description}
+  crumbs={[{ name: 'Guide', path: '/guide/' }]}
+  jsonld={[article(site, { headline: guide.title, path: '/guide/', description: guide.description, updated: guide.updated })]}
+>
+  <!-- The tool's own mark in front of its name: a desk calendar that carries the Eurth yurt. -->
+  <Fragment slot="mark" set:html={mark} />
+  <PageHead site={site} kicker="Guide" title={guide.title} updated={guide.updated} lead={guide.intro[0]}>
+    <img slot="art" src={head.src} alt={head.alt} width={head.width} height={head.height} />
+  </PageHead>
+
+  <div class="eu-article">
+    <article class="eu-prose">
+      {guide.intro.slice(1).map((paragraph) => <p>{paragraph}</p>)}
+      <Note>Every picture here is a page of one of the ready-made calendars, and opens that calendar in the maker.</Note>
+      {
+        guide.sections.map((section) => (
+          <>
+            <h2 id={section.id}>{section.title}</h2>
+            {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+            {section.points && <ul>{section.points.map((point) => <li>{point}</li>)}</ul>}
+            {figures[section.id] && (
+              <div class={figures[section.id]!.length > 1 ? 'eu-figures' : undefined}>
+                {figures[section.id]!.map((figure) => (
+                  <Figure caption={figure.caption}>
+                    <a href={figure.art.href}>
+                      <img src={figure.art.src} alt={figure.art.alt} width={figure.art.width} height={figure.art.height} loading="lazy" />
+                    </a>
+                  </Figure>
+                ))}
+              </div>
+            )}
+            {section.tryIt && <Note>{section.tryIt}</Note>}
+          </>
+        ))
+      }
+
+      <h2 id="sources">Sources</h2>
+      <ul>
+        {
+          guide.sources.map((source) => (
+            <li>
+              {source.author && `${source.author}, `}
+              {source.url ? (
+                <a href={ref(source.url, site.host)}>
+                  <cite>{source.title}</cite>
+                </a>
+              ) : (
+                <cite>{source.title}</cite>
+              )}
+              {source.publisher && `, ${source.publisher}`}
+              {source.year && `, ${source.year}`}. {source.note}
+            </li>
+          ))
+        }
+      </ul>
+    </article>
+    <Toc items={sections} />
+  </div>
+
+  <div class="eu-next">
+    <div class="eu-next-words">
+      <h2>Try it</h2>
+      <p>
+        Open the maker, or start from one of the <a href="/examples/">examples</a>; the words are in the <a href="/glossary/">glossary</a>. When your calendar is ready,
+        <a href="https://eurth.org">Eurth</a> has a world for it.
+      </p>
+    </div>
+    <a class="eu-btn eu-btn--primary" href="/"><Line icon={lineEdit} /> Open the maker</a>
+  </div>
+</Page>

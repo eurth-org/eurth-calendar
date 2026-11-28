@@ -59,4 +59,4 @@ export type {
 } from './types.js';
 
 /** The version of this package. */
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';

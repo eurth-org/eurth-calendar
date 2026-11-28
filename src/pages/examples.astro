@@ -1,0 +1,79 @@
+---
+// Examples: the five ready-made calendars. First a tile for each, picture first, opening in
+// the maker; then each one written up, with what to notice and what to try. The links and the
+// pictures are made at build time with the maker's own code, so they can never drift apart.
+import Line from '@eurth/style/components/Line.astro';
+import Page from '@eurth/style/components/Page.astro';
+import PageHead from '@eurth/style/components/PageHead.astro';
+import { lineArrowRight, lineEdit } from '@eurth/style/line';
+import { site } from '../../eurth.config.mjs';
+import mark from '../assets/mark.svg?raw';
+import { examples } from '../content/examples';
+import { createCalendar, PRESETS, summarizeCalendar } from '../engine/index';
+import { art } from '../tool/art';
+
+// The page of each calendar that shows it best.
+const pages: Record<string, [year: number, position: number]> = { gregorian: [2026, 11], selunnan: [1022, 9], tidewatch: [12, 0], meridian: [235, 1], kharan: [3, 1] };
+const items = examples.items.map((item) => {
+  const definition = PRESETS.find((preset) => preset.id === item.id)!.definition;
+  const [year, position] = pages[item.id] ?? [1, 0];
+  return { ...item, art: art(item.id, year, position), summary: summarizeCalendar(createCalendar(definition)) };
+});
+---
+
+<Page site={site} title={examples.title} description={examples.description} crumbs={[{ name: 'Examples', path: '/examples/' }]}>
+  <!-- The tool's own mark in front of its name: a desk calendar that carries the Eurth yurt. -->
+  <Fragment slot="mark" set:html={mark} />
+  <PageHead site={site} kicker="Examples" title={examples.title} updated={examples.updated} lead={examples.intro} />
+
+  <ul class="eu-gallery">
+    {
+      items.map((item) => (
+        <li>
+          <a class="eu-tile" href={item.art.href}>
+            <div class="eu-tile-art">
+              <img src={item.art.src} alt={item.art.alt} width={item.art.width} height={item.art.height} loading="lazy" />
+            </div>
+            <div class="eu-tile-words">
+              <h2>{item.title}</h2>
+              <p>{item.kicker}</p>
+              <span class="eu-tile-go">
+                Open in the maker <Line icon={lineArrowRight} />
+              </span>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="eu-prose notes">
+    {
+      items.map((item) => (
+        <section aria-labelledby={item.id}>
+          <h2 id={item.id}>{item.title}: what to look for</h2>
+          {item.text.map((paragraph) => <p>{paragraph}</p>)}
+          <h3>What to notice</h3>
+          <ul>{item.notice.map((point) => <li>{point}</li>)}</ul>
+          <h3>What to try first</h3>
+          <ul>{item.tryNext.map((point) => <li>{point}</li>)}</ul>
+          <p class="eu-muted">{item.summary}</p>
+        </section>
+      ))
+    }
+  </div>
+
+  <div class="eu-next">
+    <div class="eu-next-words">
+      <h2>Make your own</h2>
+      <p>The <a href="/guide/">guide</a> explains the ideas behind these five, and the <a href="/glossary/">glossary</a> has the words.</p>
+    </div>
+    <a class="eu-btn eu-btn--primary" href="/"><Line icon={lineEdit} /> Open the maker</a>
+  </div>
+</Page>
+
+<style>
+  .notes {
+    margin-top: var(--space-8);
+  }
+</style>

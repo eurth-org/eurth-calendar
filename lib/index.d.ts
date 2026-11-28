@@ -25,4 +25,4 @@ export { PRESETS, GREGORIAN, SELUNNAN, TIDEWATCH, MERIDIAN, KHARAN, presetDefini
 export { DEFINITION_VERSION } from './types.js';
 export type { CalendarDefinition, Month, Intercalary, LeapRule, Moon, Holiday, DateHoliday, WeekdayHoliday, MoonHoliday, PrincipalPhase, PhaseName, CalendarDate, MonthDate, IntercalaryDate, GregorianDate, YearPart, YearLayout, HolidayOccurrence, MoonEvent, MoonState, DayInfo, DateStyle, } from './types.js';
 /** The version of this package. */
-export declare const VERSION = "1.0.0";
+export declare const VERSION = "1.1.0";

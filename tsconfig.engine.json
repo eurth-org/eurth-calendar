@@ -1,12 +1,21 @@
 {
-  "extends": "./tsconfig.json",
+  // The engine on its own, as strictly as it goes and with no help from the site's tooling:
+  // tools/build-engine.mjs builds lib/ with this, and "npm run check" checks it.
   "compilerOptions": {
-    "noEmit": false,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023", "DOM"],
+    "types": [],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
     "declaration": true,
     "rootDir": "src/engine",
-    "outDir": "lib",
-    "types": [],
-    "lib": ["ES2023", "DOM"]
+    "outDir": "lib"
   },
   "include": ["src/engine/**/*.ts"]
 }

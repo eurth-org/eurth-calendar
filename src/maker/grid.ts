@@ -149,3 +149,16 @@ export function turnPage(calendar: Calendar, page: Page, step: 1 | -1): Page | n
   }
   return null;
 }
+
+/**
+ * The nearest page that exists: a page whose year is out of range, whose position is past the
+ * end, or whose part has no days this year (a Midyear Day in an ordinary year) is moved to the
+ * next page that has days. Used after the calendar itself has changed under the page.
+ */
+export function settlePage(calendar: Calendar, page: Page): Page {
+  const year = Math.min(calendar.maxYear, Math.max(calendar.minYear, Math.round(page.year) || 1));
+  const parts = calendar.year(year).parts;
+  const position = Math.min(parts.length - 1, Math.max(0, Math.round(page.position) || 0));
+  if (parts[position]!.days > 0) return { year, position };
+  return turnPage(calendar, { year, position }, 1) ?? turnPage(calendar, { year, position }, -1) ?? { year, position };
+}

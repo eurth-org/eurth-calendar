@@ -10,12 +10,15 @@
  * one section.
  */
 import { createCalendar } from './calendar.js';
+import { calendarFromLink } from './codec.js';
 import { summarizeCalendar } from './describe.js';
 import { normalizeCalendar, type Issue } from './normalize.js';
 import type { CalendarDefinition } from './types.js';
 
 /** The section as Calendar writes it. */
 export interface CalendarSection {
+  /** A profile section keeps keys it does not know, so this type allows them too. */
+  [key: string]: unknown;
   /** The calendar's share link on cal.eurth.org. */
   link?: string;
   /** One paragraph about the calendar. */
@@ -61,14 +64,19 @@ export function toProfileSection(definition: unknown, options: { link?: string; 
 }
 
 /**
- * The calendar in a profile's "calendar" section. Reads the full definition when it is there;
- * otherwise builds a plain calendar from the section's simple fields (months, weekdays, era),
+ * The calendar in a profile's "calendar" section. Reads the full definition when it is there,
+ * or else the one carried in the section's share link; otherwise builds a plain calendar from the section's simple fields (months, weekdays, era),
  * so a section written by hand or by another tool still works. Null when there is nothing to
  * build from.
  */
 export function fromProfileSection(section: unknown): { calendar: CalendarDefinition; issues: Issue[] } | null {
   if (!isRecord(section)) return null;
   if (isRecord(section.definition)) return normalizeCalendar(section.definition);
+  // The section's link holds the whole calendar too: Calendar's own links carry it as "d".
+  if (typeof section.link === 'string') {
+    const carried = calendarFromLink(section.link, 'd') ?? calendarFromLink(section.link);
+    if (carried !== null) return carried;
+  }
   if (!Array.isArray(section.months) || section.months.length === 0) return null;
   return normalizeCalendar({
     name: section.name,

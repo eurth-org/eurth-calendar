@@ -43,10 +43,14 @@ describe('the package other tools install', () => {
     expect(built.decodeCalendar(built.encodeCalendar(built.GREGORIAN))!.calendar).toEqual(source.GREGORIAN);
   });
 
-  it('asks nothing of whoever installs it', () => {
-    // Installed from GitHub: no dependencies to fetch, and no script that would make npm
-    // install this repository's own tooling on the other side.
-    expect(pkg.dependencies ?? {}).toEqual({});
+  it('asks next to nothing of whoever installs it', () => {
+    // Installed from GitHub. The engine itself needs no other package. The two listed are the
+    // suite's own, which every Eurth tool has already: they are here, and not with the site's
+    // other tooling in devDependencies, because the shared nightly workflow only updates the
+    // packages it finds under "dependencies". Nothing else may join them: Astro, Svelte and the
+    // rest would be installed by every tool that installs the engine.
+    expect(Object.keys(pkg.dependencies ?? {}).sort()).toEqual(['@eurth/profile', '@eurth/style']);
+    // And no script that would make npm install this repository's own tooling on the other side.
     for (const script of ['prepare', 'preinstall', 'install', 'postinstall', 'prepack']) {
       expect(pkg.scripts[script]).toBeUndefined();
     }

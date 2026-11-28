@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createCalendar, GREGORIAN, KHARAN, MERIDIAN, PRESETS, SELUNNAN } from '../../src/engine/index.js';
-import { pageOf, partGrid, turnPage, yearGrids, type Page } from '../../src/maker/grid.js';
+import { pageOf, partGrid, settlePage, turnPage, yearGrids, type Page } from '../../src/maker/grid.js';
 import { between, randomDefinition, seeded } from '../engine/helpers.js';
 
 describe('a month as a grid', () => {
@@ -120,6 +120,20 @@ describe('turning the pages', () => {
     expect(turnPage(calendar, { year: 1023, position: 0 }, -1)).toEqual({ year: 1022, position: 13 });
     expect(turnPage(calendar, { year: calendar.maxYear, position: 13 }, 1)).toBeNull();
     expect(turnPage(calendar, { year: calendar.minYear, position: 0 }, -1)).toBeNull();
+  });
+
+  it('settles a page that no longer exists on the nearest one that does', () => {
+    const calendar = createCalendar(SELUNNAN);
+    expect(settlePage(calendar, { year: 1022, position: 9 })).toEqual({ year: 1022, position: 9 });
+    // No Midyear Day in 1022: the page after it.
+    expect(settlePage(calendar, { year: 1022, position: 7 })).toEqual({ year: 1022, position: 8 });
+    expect(settlePage(calendar, { year: 1022, position: 99 })).toEqual({ year: 1022, position: 13 });
+    expect(settlePage(calendar, { year: 1022, position: -4 })).toEqual({ year: 1022, position: 0 });
+    expect(settlePage(calendar, { year: 1e12, position: 0 })).toEqual({ year: calendar.maxYear, position: 0 });
+    expect(settlePage(calendar, { year: Number.NaN, position: Number.NaN })).toEqual({ year: 1, position: 0 });
+    // A block with no days at the very end of the last year: back to the page before.
+    const edge = createCalendar({ months: [{ name: 'M', days: 5 }], intercalary: [{ name: 'X', after: 1, days: 0, inWeek: false }] });
+    expect(settlePage(edge, { year: edge.maxYear, position: 1 })).toEqual({ year: edge.maxYear, position: 0 });
   });
 
   it('walks every page there and back, in every kind of calendar', () => {

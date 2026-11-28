@@ -1,7 +1,7 @@
 {
   "name": "@eurth/calendar",
-  "version": "1.0.0",
-  "description": "A small date engine for invented calendars: day counts, custom calendar dates and Gregorian dates, moon phases, holidays and formatting. The engine behind Calendar (cal.eurth.org) and Time (time.eurth.org), by Eurth.",
+  "version": "1.1.0",
+  "description": "Calendar (cal.eurth.org), a calendar maker for worldbuilders, and @eurth/calendar, its date engine for invented calendars: day counts, custom calendar dates and Gregorian dates, moon phases, holidays and formatting. By Eurth.",
   "type": "module",
   "license": "Apache-2.0",
   "author": "Orioni (https://eurth.org)",
@@ -13,7 +13,6 @@
   "engines": {
     "node": ">=22"
   },
-  "sideEffects": false,
   "files": [
     "lib",
     "roadmap.md"
@@ -27,14 +26,33 @@
   },
   "types": "./lib/index.d.ts",
   "scripts": {
-    "check": "tsc -p tsconfig.json",
-    "build:engine": "node tools/build-engine.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "npm run build && wrangler dev",
+    "check": "astro check && svelte-check && tsc -p tsconfig.engine.json --noEmit",
     "test": "vitest run",
+    "axe": "eurth-axe dist",
+    "smoke": "eurth-smoke",
+    "images": "node tools/make-images.mjs",
+    "deploy": "npm run build && wrangler deploy",
+    "build:engine": "node tools/build-engine.mjs",
     "soak": "node tools/soak.mjs"
   },
+  "dependencies": {
+    "@eurth/profile": "github:eurth-org/eurth-profile#semver:^1",
+    "@eurth/style": "github:eurth-org/eurth-style#semver:^1"
+  },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/svelte": "^9.1.6",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@types/node": "^22.0.0",
+    "astro": "^7.4.12",
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.8",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.0",
+    "wrangler": "^4.162.0"
   }
 }
