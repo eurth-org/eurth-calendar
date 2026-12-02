@@ -44,6 +44,11 @@ For a new session: read `CLAUDE.md` (the brief) and `node_modules/@eurth/style/H
 - **A pattern formatter** (`D MMMM Y`), if the four styles turn out not to be enough.
 - **Time of day:** hours in a day, for worlds that turn at another speed. Time may want it before Calendar does.
 
+## 2 December 2026: About, in Calendar's own words
+
+- **What Calendar does, in the About window:** two paragraphs of its own in `eurth.config.mjs` (`about`), in place of the search description that stood in. The window itself, its pill, its "?" button and the ? key come with `@eurth/style` 1.15, now at 1.15.1 here (`@eurth/profile` at 1.1.1).
+- **No shortcuts to list:** Calendar listens for no keys of its own, so there is no `keys` and nothing to switch off.
+
 ## 28 November 2026: the site, ready for its door, and @eurth/calendar 1.1.0
 
 The site at cal.eurth.org, built and waiting for 16 December.
