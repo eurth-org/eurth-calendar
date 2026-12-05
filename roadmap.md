@@ -15,6 +15,7 @@ For a new session: read `CLAUDE.md` (the brief) and `node_modules/@eurth/style/H
 
 ## Next
 
+- **The launch holds its own door (5 December 2026).** GitHub starts scheduled runs hours late, so `launch.yml` is now scheduled every half hour from noon on 14 December to noon on 16 December, and the suite's doorkeeper (`@eurth/style` 1.16.0) lets the first run that arrives hold the door and open it at 00:00 on the minute. Nothing to do by hand on the night. Still to do once: a rehearsal, `gh workflow run launch.yml -f rehearsal=+4`, which walks the whole path with a pretend door and deploys nothing.
 ### Launch (16 December 2026)
 
 - **On 15 December, from 22:30 UTC:** watch the Launch workflow in the Actions tab. If it hasn't started by 22:45 UTC, start it by hand. It builds for the door's time, waits, and deploys at 00:00 in Brussels.
